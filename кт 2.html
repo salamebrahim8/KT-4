@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coffee blog</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Times New Roman", serif;
+      margin: 20px;
+      background-color: burlywood;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      margin: 6px 0;
+      gap: 5px;
+    }
+
+    .row > label:first-child {
+      width: 155px;
+      text-align: right;
+      font-weight: bold;
+      margin-right: 5px;
+      flex-shrink: 0;
+    }
+
+    input[type="text"], select, textarea {
+      width: 155px;
+    }
+
+    textarea {
+      height: 70px;
+    }
+
+    .radios {
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      margin: 5px 0 0 160px;
+      cursor: pointer;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin-top: 25px;
+    }
+
+    th, td {
+      border: 1px solid black;
+      padding: 4px;
+      text-align: center;
+    }
+
+    td img {
+      width: 100px;
+      height: 80px;
+      object-fit: cover;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        margin: 10px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+        margin: 15px 0;
+      }
+
+      .row > label:first-child {
+        width: 100%;
+        text-align: left;
+        margin-right: 0;
+      }
+
+      input[type="text"], select, textarea {
+        width: 100%;
+        font-size: 16px;
+        padding: 8px;
+      }
+
+      textarea {
+        height: 90px;
+      }
+
+      .radios {
+        gap: 5px;
+      }
+
+      .row:has(input[type="range"]) {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .row:has(input[type="range"]) > label:first-child {
+        width: 100%;
+      }
+
+      input[type="range"] {
+        flex: 1;
+        min-width: 100px;
+      }
+
+      button {
+        display: block;
+        width: 100%;
+        margin: 15px 0;
+        padding: 10px;
+      }
+
+      .table-container {
+        -webkit-overflow-scrolling: touch;
+      }
+
+      table {
+        min-width: 650px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Coffee blog</h1>
+
+  <div class="row">
+    <label>Название напитка</label>
+    <input type="text" id="coffeeName" placeholder="Американо">
+  </div>
+
+  <div class="row">
+    <label>Сорт кофе</label>
+    <select id="coffeeSort">
+      <option>Арабика</option>
+      <option>Робуста</option>
+      <option>Либерика</option>
+      <option>Эксцельса</option>
+      <option>Бленд</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <label>Крепость обжарки</label>
+    <div class="radios">
+      <label><input type="radio" name="roast" value="Крепкая"> Крепкая</label>
+      <label><input type="radio" name="roast" value="Средняя" checked> Средняя</label>
+      <label><input type="radio" name="roast" value="Легкая"> Легкая</label>
+    </div>
+  </div>
+
+  <div class="row">
+    <label>Изображение</label>
+    <input type="text" id="coffeeImage" placeholder="https://site.com">
+  </div>
+
+  <div class="row">
+    <label>Стоимость напитка</label>
+    <input type="range" id="coffeePrice" min="0" max="1000" value="100" oninput="document.getElementById('priceVal').textContent = this.value">
+    <b id="priceVal">100</b> руб.
+  </div>
+
+  <div class="row">
+    <label>Описание</label>
+    <textarea id="coffeeDesc" placeholder="Немного про напиток"></textarea>
+  </div>
+
+  <button id="addBtn" type="button">Добавить напиток</button>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Изображение</th>
+          <th>Название</th>
+          <th>Сорт</th>
+          <th>Крепость обжарки</th>
+          <th>Стоимость</th>
+          <th>Описание</th>
+        </tr>
+      </thead>
+      <tbody id="coffeeTable"></tbody>
+    </table>
+  </div>
+
+  <script>
+    document.getElementById("addBtn").onclick = function () {
+      const nameInput = document.getElementById("coffeeName");
+      const sortInput = document.getElementById("coffeeSort");
+      const imageInput = document.getElementById("coffeeImage");
+      const priceInput = document.getElementById("coffeePrice");
+      const descInput = document.getElementById("coffeeDesc");
+      const tableBody = document.getElementById("coffeeTable");
+
+      const checkedRoast = document.querySelector('input[name="roast"]:checked');
+      const roast = checkedRoast ? checkedRoast.value : "Не выбрана";
+      const img = imageInput.value.trim();
+
+      const row = tableBody.insertRow();
+      row.innerHTML = `
+        <td>${img ? `<img src="${img}" onerror="this.parentNode.textContent='Нет фото'">` : "Нет фото"}</td>
+        <td>${nameInput.value.trim() || "Без названия"}</td>
+        <td>${sortInput.value}</td>
+        <td>${roast}</td>
+        <td>${priceInput.value} руб.</td>
+        <td>${descInput.value.trim()}</td>
+      `;
+
+      nameInput.value = "";
+      imageInput.value = "";
+      descInput.value = "";
+      sortInput.selectedIndex = 0;
+      priceInput.value = 100;
+      document.getElementById("priceVal").textContent = 100;
+      document.querySelector('input[value="Средняя"]').checked = true;
+    };
+  </script>
+
+</body>
+</html>
